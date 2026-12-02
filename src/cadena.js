@@ -28,12 +28,16 @@ export class Cadena {
   }
 
   async #correr(de, para, data) {
-    return this.evm.runCall({
+    const r = await this.evm.runCall({
       caller: createAddressFromString(de),
       origin: createAddressFromString(de),
       to: para ? createAddressFromString(para) : undefined,
       data: hexToBytes(data), gasLimit: 30_000_000n, skipBalance: true, block: this.#contexto(),
     })
+    // Cada transacción arranca "en frío": sin esto el gas saldría más bajo que en una red.
+    await this.evm.journal.cleanup()
+    this.evm.stateManager.originalStorageCache?.clear()
+    return r
   }
 
   #motivo(valor) {
