@@ -227,3 +227,79 @@ button.suave:disabled { opacity: .5; cursor: default; }
 .sim-control > * { min-width: 0; }
 .modos { display: flex; flex-wrap: wrap; gap: 8px; }
 .caja { width: 100%; padding: 10px; border: 1px solid var(--suave); border-radius: min(var(--radio), 8px); background: #fff; color: var(--tinta); font: inherit; }
+
+/* Simulador en una sola pantalla: todo se escala con el alto y el ancho de la ventana. */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sim-app { padding: 12px 20px; display: grid; gap: 12px; }
+.sim-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.sim-barra .sim-casos { display: flex; flex-wrap: wrap; }
+.sim-barra .sim-casos label, .sim-barra button.principal, .sim-barra button.suave { padding: 6px 12px; }
+.pares { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr)); gap: 8px; align-items: end; }
+.pares > * { min-width: 0; } .entero { grid-column: 1 / -1; }
+.sim-registro { min-height: 0; overflow-y: auto; padding: 8px 12px; background: var(--panel); border: var(--borde); border-radius: min(var(--radio), 12px); font-size: .9rem; }
+.sim-registro li { display: flex; justify-content: space-between; gap: 12px; }
+.sim-registro strong { white-space: nowrap; }
+@media (min-width: 540px) and (min-height: 460px) {
+  html[data-sim] { font-size: clamp(9.5px, min(2.1vh, 1.35vw), 19px); height: 100%; }
+  html[data-sim] body { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); line-height: 1.4; }
+  html[data-sim] .menu { position: static; padding-block: .4rem; flex-wrap: nowrap; }
+  html[data-sim] #menu a { padding: .3rem .8rem; }
+  html[data-sim] main { min-height: 0; }
+  .sim-app { height: 100%; grid-template-rows: auto minmax(0, 1fr); padding: .7rem 1.2rem; gap: .7rem; }
+  .sim { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; min-height: 0; align-items: stretch; }
+  .sim-control { padding: .9rem 1.1rem; gap: .6rem; align-content: start; overflow-y: auto; min-height: 0; }
+  .sim-control h2 { font-size: 1.45rem; }
+  .sim-control form { gap: .5rem; }
+  .sim-control .termino, .sim-control .resultado { padding: .5rem .8rem; }
+  .sim-control .caja, .sim-control select, .sim-control textarea { padding: .4rem .5rem; }
+  .sim-control textarea { font-size: .8rem; line-height: 1.25; height: 13.5em; }
+  .sim-control .campo { font-size: .95rem; }
+  .sim-control button { padding: .45rem 1rem; }
+  .sim-control input[type="range"] { height: 1.4rem; }
+  .sim-vista { grid-template-rows: auto auto auto minmax(0, 1fr) minmax(4rem, 17vh); gap: .6rem; min-height: 0; }
+  .sim-vista > .flujo { grid-row: 1; } .sim-vista > .narra { grid-row: 2; } .sim-vista > progress { grid-row: 3; } .sim-vista > .sim-escena { grid-row: 4; } .sim-vista > .sim-registro { grid-row: 5; }
+  .flujo { padding: .6rem .9rem; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) minmax(0, 9rem); }
+  .sim-actores { grid-template-columns: 1fr 1fr; gap: .35rem; } .sim-actores li { padding: .3rem .5rem; font-size: .92rem; }
+  .via { height: 2.2rem; } .sobre { height: 1.8rem; line-height: 1.4rem; padding: .2rem .5rem; }
+  .sim-contrato { padding: .5rem; }
+  .narra { min-height: 3.2rem; } .narra p:first-child { font-size: 1.05rem; }
+  .sim-escena { display: grid; align-items: center; min-height: 0; overflow: hidden; padding: .6rem 1rem; }
+  .sim-escena .frio-panel { grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; }
+  .sim-escena .termo svg { width: auto; max-width: 100%; height: min(24vh, 16rem); }
+  .sim-escena .grafica { max-height: 25vh; }
+  .sim-escena .voto-panel { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 1rem; }
+  .sim-escena .anillo { max-height: 29vh; }
+  .sim-escena .miel-panel { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; }
+  .sim-escena .tapa { width: 5.5rem; height: 1.2rem; } .sim-escena .vaso { width: 7.5rem; height: 9.5rem; }
+  .sim-escena .rotulo { font-size: .62rem; }
+  .sim-escena :is(.frio-datos, .miel-datos, .urna) { gap: .4rem; }
+  .sim-escena .barra { height: .7rem; margin-block: .15rem; } .sim-escena .aguja { height: 1.1rem; top: -.2rem; }
+  .sim-escena .med-cab, .sim-escena .fila { font-size: .95rem; line-height: 1.25; } .sim-escena .med-pie { font-size: .75rem; line-height: 1.2; }
+  .sim-escena .fila { grid-template-columns: 6rem 1fr 1.6rem; } .sim-escena .pista { height: 1.1rem; }
+  .sim-escena .placa { padding: .2rem .8rem; font-size: 1rem; } .sim-escena .pie { font-size: .85rem; line-height: 1.25; }
+}
+@media (min-width: 540px) and (min-height: 460px) {
+  .sim-control textarea { line-height: 1.15; height: 12.8em; font-size: .75rem; }
+  .sim-vista { grid-template-rows: auto auto auto minmax(0, 1fr) minmax(4rem, 21vh); }
+  .sim-registro ol { columns: 2; column-gap: 1.5rem; line-height: 1.3; }
+  .sim-registro li { break-inside: avoid; gap: .6rem; }
+  .sim-registro li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sim-escena .grafica { max-height: 26vh; }
+}
+.pares:has(#m-actor) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.paso-n { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.sim-control .paso-n button { padding: .2rem .7rem; font-size: .85rem; }
+@media (min-width: 540px) and (min-height: 460px) {
+  .sim-control p.campo:has(+ .pares textarea) { display: none; }
+  .sim-control textarea { padding-block: .2rem; height: 12.6em; line-height: 1.05; }
+}
+@media (min-width: 540px) and (max-width: 699px) and (min-height: 460px) {
+  html[data-sim] { font-size: clamp(10px, min(2.05vh, 1.75vw), 13px); }
+  .sim { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .flujo { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .sim-actores { grid-template-columns: 1fr; }
+  .sim-registro ol { columns: 1; } .sim-vista { grid-template-rows: auto auto auto minmax(0, 1fr) minmax(4rem, 15vh); }
+  .sim-escena .voto-panel, .sim-escena .frio-panel, .sim-escena .miel-panel { gap: .6rem; }
+  .sim-escena .frio-panel { grid-template-columns: 6rem minmax(0, 1fr); }
+  .sim-escena .miel-panel { grid-template-columns: 7.6rem minmax(0, 1fr); }
+}

@@ -153,17 +153,16 @@ export function crearSimulador(casos, app) {
       return g.length ? `<optgroup label="${n}">${g.map(([v, a]) => `<option value="${v}" ${v === man.form.accion ? 'selected' : ''}>${a.nombre}</option>`).join('')}</optgroup>` : ''
     }
     const form = m.accion && !man.hecha ? `<form id="m-form" novalidate><p class="termino"><strong>Tu tarea:</strong> ${m.tarea}</p>
-        <label class="campo" for="m-actor">1. ¿Quién actúa?</label><select id="m-actor" ${off}>${opciones(Object.keys(def().actores).map((n) => [n, n]), man.form.actor, 'Elige…')}</select>
-        <label class="campo" for="m-accion">2. ¿Qué hace?</label><select id="m-accion" ${off}><option value="">Elige…</option>${grupo('En la cadena', false)}${grupo('Fuera de la cadena', true)}</select>
-        ${campos().length ? `<p class="campo">3. ¿Con qué datos?</p>${campos().map(verCampo).join('')}` : ''}
+        <div class="pares"><div><label class="campo" for="m-actor">1. ¿Quién actúa?</label><select id="m-actor" ${off}>${opciones(Object.keys(def().actores).map((n) => [n, n]), man.form.actor, 'Elige…')}</select></div>
+        <div><label class="campo" for="m-accion">2. ¿Qué hace?</label><select id="m-accion" ${off}><option value="">Elige…</option>${grupo('En la cadena', false)}${grupo('Fuera de la cadena', true)}</select></div></div>
+        ${campos().length ? `<p class="campo">3. ¿Con qué datos?</p><div class="pares">${campos().map((f) => `<div class="${f.tipo === 'textarea' ? 'entero' : ''}">${verCampo(f)}</div>`).join('')}</div>` : ''}
         ${man.aviso ? `<div class="resultado mal" role="alert">${esc(man.aviso)}</div>` : ''}
         ${man.pista ? `<p class="pie">Pista: ${m.actor} → ${def().acciones[m.accion].nombre}.</p>` : ''}
         <div class="acciones"><button class="principal" id="m-enviar" ${off}>${man.ocupada ? 'Enviando…' : 'Enviar'}</button><button type="button" class="suave" id="m-pista" ${off}>Pista</button></div></form>` : ''
-    return `<p class="pie">Paso ${man.k + 1} de ${lista.length}</p><progress max="${lista.length}" value="${man.k + 1}" aria-label="Avance"></progress>
+    return `<div class="paso-n"><p class="pie">Paso ${man.k + 1} de ${lista.length}</p><button type="button" class="suave" id="m-cero" ${off}>Empezar de nuevo</button></div><progress max="${lista.length}" value="${man.k + 1}" aria-label="Avance"></progress>
       <h2 id="t-titulo" tabindex="-1">${m.t}</h2><p>${m.x}</p>${form}
       <div aria-live="polite">${man.hecha ? `<div class="resultado bien"><strong>${m.rechazo ? 'El contrato lo rechazó, como debe.' : '¡Bien hecho!'}</strong><p>${m.ok}</p></div>` : ''}</div>
-      <div class="acciones">${(man.hecha || !m.accion) && !ultima ? `<button type="button" class="principal" id="m-sig" ${off}>${man.k ? 'Siguiente paso' : 'Empezar'}</button>` : ''}
-        <button type="button" class="suave" id="m-cero" ${off}>Empezar de nuevo</button></div>`
+      <div class="acciones">${(man.hecha || !m.accion) && !ultima ? `<button type="button" class="principal" id="m-sig" ${off}>${man.k ? 'Siguiente paso' : 'Empezar'}</button>` : ''}</div>`
   }
 
   const valor = (a) => `${num(ajustes[a.k], Number.isInteger(a.paso) ? 0 : 1)} ${a.u}`
@@ -177,11 +176,10 @@ export function crearSimulador(casos, app) {
     const actores = modo === 'manual' ? Object.keys(def().actores) : [...new Set(c.guion.map((a) => a.actor))]
     const r = c.activo?.r, bien = c.registro.filter((x) => x.ok).length
     const gas = c.registro.reduce((t, x) => t + x.gas, 0n)
-    app.innerHTML = `<section class="hero"><div class="ancho"><h1>Simulador</h1><p class="lema">Resuelve cada contrato con tus manos: elige quién actúa, qué hace y con qué datos.</p></div></section>
-    <div class="ancho"><section class="sim">
-      <div class="sim-control" id="sim-panel">
-        <div class="modos" role="group" aria-label="Modo del simulador"><button type="button" id="modo-manual" class="${modo === 'manual' ? 'principal' : 'suave'}" aria-pressed="${modo === 'manual'}">Hacerlo yo</button><button type="button" id="modo-auto" class="${modo === 'auto' ? 'principal' : 'suave'}" aria-pressed="${modo === 'auto'}">Verlo solo</button></div>
-        <fieldset class="sim-casos"><legend>Contrato</legend>${casos.map((k) => `<label for="s-${k.id}"><input type="radio" id="s-${k.id}" name="caso" value="${k.id}" ${k === caso ? 'checked' : ''}><span>${k.menu}</span></label>`).join('')}</fieldset>
+    app.innerHTML = `<h1 class="oculto">Simulador</h1><div class="sim-app" id="sim-panel">
+      <div class="sim-barra"><fieldset class="sim-casos"><legend class="oculto">Contrato</legend>${casos.map((k) => `<label for="s-${k.id}"><input type="radio" id="s-${k.id}" name="caso" value="${k.id}" ${k === caso ? 'checked' : ''}><span>${k.menu}</span></label>`).join('')}</fieldset><div class="modos" role="group" aria-label="Modo del simulador"><button type="button" id="modo-manual" class="${modo === 'manual' ? 'principal' : 'suave'}" aria-pressed="${modo === 'manual'}">Hacerlo yo</button><button type="button" id="modo-auto" class="${modo === 'auto' ? 'principal' : 'suave'}" aria-pressed="${modo === 'auto'}">Verlo solo</button></div></div>
+      <section class="sim">
+      <div class="sim-control">
         ${modo === 'manual' ? panelManual() : `<form id="sim-form">
         <label class="campo" for="s-esc">Historia</label><select id="s-esc" name="esc">${caso.simulaciones.map((x, i) => `<option value="${i}" ${i === esc_ ? 'selected' : ''}>${x.titulo}</option>`).join('')}</select>
         <p class="pie">${s.dice}</p>
@@ -194,13 +192,13 @@ export function crearSimulador(casos, app) {
       <div class="sim-vista">
         <div class="flujo"><ul class="sim-actores">${actores.map((n) => `<li class="${c.activo?.actor === n ? 'activo' : ''}">${n}</li>`).join('')}</ul>
           <div class="via" aria-hidden="true">${c.activo ? `<span class="sobre ${r ? (r.ok ? 'ok' : 'no') : 'va'}">${c.activo.hace}</span>` : ''}</div>
-          <div class="sim-contrato ${r && !r.fuera ? (r.ok ? 'ok' : 'no') : ''}"><strong>Contrato</strong><span>${!c.activo ? 'En espera' : !r ? 'Revisando reglas' : r.fuera && r.ok ? 'No participa' : r.ok ? 'Aceptó' : 'Rechazó'}</span></div></div>
+          <div class="sim-contrato ${r && !r.fuera ? (r.ok ? 'ok' : 'no') : ''}"><strong>Contrato</strong><span>${!c.activo ? 'En espera' : !r ? 'Revisando…' : r.fuera && r.ok ? 'No participa' : r.ok ? 'Aceptó' : 'Rechazó'}</span></div></div>
         <div class="narra" aria-live="polite"><p>${c.activo ? esc(c.activo.texto) : `${modo === 'manual' ? 'Elige la acción en el panel y pulsa Enviar.' : 'Pulsa Reproducir para empezar.'}`}</p>${r && !r.ok ? `<p class="alerta">Motivo: ${esc(r.error)}</p>` : ''}</div>
         ${modo === 'auto' ? `<progress max="${c.guion.length || 1}" value="${c.i}" aria-label="Avance de la historia"></progress>` : ''}
         <div class="escena sim-escena">${c.ctx ? caso.escena(c.ctx) : ''}</div>
-      </div></section>
-      ${fin ? `<section class="sim-fin" role="status"><h2>Resultado</h2><p>Aceptadas: ${bien}. Rechazadas: ${c.registro.length - bien}. Gas de ejecución: ${gas.toLocaleString('es-CO')}.</p></section>` : ''}
-      <section><h2>Registro</h2>${c.registro.length ? `<div class="tabla"><table><thead><tr><th>#</th><th>Quién</th><th>Qué pasó</th><th>Respuesta</th></tr></thead><tbody>${c.registro.map((x, i) => `<tr><td>${i + 1}</td><td>${x.actor}</td><td>${esc(x.texto)}</td><td class="${x.ok ? 'si' : 'no'}">${x.ok ? (x.fuera ? 'Hecha fuera de la cadena' : 'Aceptada') : `Rechazada: ${esc(x.error)}`}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio">Cada acción quedará anotada aquí.</p>'}</section></div>`
+        <section class="sim-registro" tabindex="0" aria-label="Registro">${fin ? `<p role="status"><strong>Resultado.</strong> Aceptadas: ${bien}. Rechazadas: ${c.registro.length - bien}. Gas de ejecución: ${gas.toLocaleString('es-CO')}.</p>` : ''}
+          ${c.registro.length ? `<ol>${c.registro.map((x, i) => `<li title="${esc(x.texto)}"><span>${i + 1}. ${esc(x.texto)}</span> <strong class="${x.ok ? 'si' : 'no'}">${x.ok ? (x.fuera ? 'Fuera de la cadena' : 'Aceptada') : 'Rechazada'}</strong></li>`).reverse().join('')}</ol>` : '<p class="pie">Registro: cada acción quedará anotada aquí.</p>'}</section>
+      </div></section></div>`
     if (foco) document.getElementById(foco)?.focus({ preventScroll: true })
     scrollTo({ top: y, behavior: 'instant' })
   }

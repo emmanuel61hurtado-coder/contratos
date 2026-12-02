@@ -81,6 +81,7 @@ function pintarInicio() {
 async function navegar() {
   const caso = casos.find((c) => c.id === location.hash.slice(1))
   document.body.dataset.caso = caso?.id ?? 'inicio'
+  document.documentElement.toggleAttribute('data-sim', location.hash === '#simulador')
   document.title = caso ? `${caso.nombre} · Tres contratos inteligentes` : 'Tres contratos inteligentes'
   menu.innerHTML = casos.map((c) => `<a href="#${c.id}" class="m-${c.id}" ${c === caso ? 'aria-current="page"' : ''}>${c.menu}</a>`).join('') + `<a href="#simulador" ${location.hash === '#simulador' ? 'aria-current="page"' : ''}>Simulador</a>`
   if (location.hash === '#simulador') {
