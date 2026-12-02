@@ -121,6 +121,26 @@ export default {
     $('#mercurio').setAttribute('y', Y(c.temp)); $('#mercurio').setAttribute('height', 166 - Y(c.temp))
     for (const s of ['#mercurio', '#bulbo']) $(s).classList.toggle('mal', mal)
   },
+  simulaciones: (() => {
+    const leer = (valor) => ({ actor: 'Sonda', hace: 'registrarLectura', texto: (c) => `La sonda firma ${num(c.temp)} °C.`, antes: (c) => { c.temp = typeof valor === 'function' ? valor() : valor },
+      si: (c) => c.vista.estado === 2, correr: async (c) => registrar(c, await firmar(c, Math.round(c.temp * 10))) })
+    const inicio = [
+      { actor: 'Laboratorio', hace: 'publicar', texto: 'El laboratorio publica el contrato.', correr: desplegar },
+      { actor: 'Laboratorio', hace: 'crearLote', texto: 'El laboratorio crea el lote 1.', correr: crear },
+      { actor: 'Transportista', hace: 'recoger', texto: 'El transportista recoge la caja.', correr: recoger },
+    ]
+    const fin = { actor: 'Hospital', hace: 'recibir', texto: 'El hospital intenta recibir el lote.', correr: recibir }
+    return [
+      { titulo: 'Viaje normal', dice: 'Todas las lecturas quedan entre 2 y 8 °C.', guion: () => [...inicio, ...[4.8, 5.1, 5.6, 5.2, 4.9].map(leer), fin] },
+      { titulo: 'Falla del refrigerador', dice: 'El equipo se daña y la caja se calienta poco a poco.', guion: () => [...inicio, ...[5, 5.9, 6.8, 7.7, 8.6, 9.5].map(leer), fin] },
+      { titulo: 'Transportista tramposo', dice: 'La caja está a 12 °C y el transportista cambia el dato por 5 °C.', guion: () => [...inicio, leer(5),
+        { actor: 'Transportista', hace: 'registrarLectura', texto: 'La sonda firmó 12 °C, pero el transportista envía 5 °C.', antes: (c) => { c.temp = 12 }, correr: async (c) => { const a = await firmar(c, 120); return registrar(c, [1, 50, a[2], a[3]]) } },
+        leer(12), fin] },
+      { titulo: 'A tu medida', dice: 'Elige cómo es el viaje. Cada lectura varía al azar.',
+        ajustes: [{ k: 'n', nombre: 'Lecturas', min: 1, max: 12, paso: 1, v: 6, u: '' }, { k: 'media', nombre: 'Temperatura media', min: -2, max: 12, paso: 0.5, v: 5, u: '°C' }, { k: 'var', nombre: 'Variación', min: 0, max: 5, paso: 0.5, v: 2, u: '°C' }],
+        guion: (a) => [...inicio, ...Array.from({ length: a.n }, () => leer(() => Math.round((a.media + (Math.random() * 2 - 1) * a.var) * 10) / 10)), fin] },
+    ]
+  })(),
   experimentos: [
     { titulo: 'Maquillar la temperatura', pregunta: 'La sonda firmó 12,0 °C. El transportista envía 5,0 °C con esa misma firma.',
       async correr() { const c = await enTransito(); const a = await firmar(c, 120); return registrar(c, [1, 50, a[2], a[3]]) },

@@ -122,6 +122,27 @@ export default {
     return `<div class="tabla"><table><thead><tr><th>Persona</th><th>Clave pública</th><th>Secreto</th></tr></thead><tbody>${c.gente.map((g, i) => `<tr><td>${NOMBRES[i]}</td><td><code>${corto(hex(g.clave.x))}</code></td><td>solo en su dispositivo</td></tr>`).join('')}</tbody></table></div>
       ${c.prueba ? `<details><summary>Ver la última prueba</summary><pre class="papel">${esc(JSON.stringify({ marca: corto(hex(c.prueba.marca.x)), c0: corto(hex(c.prueba.c0)), s: c.prueba.s.map((x) => corto(hex(x))) }, null, 2))}</pre><p class="pie">Cinco números <code>s</code>, uno por persona. Todos parecen azar: no se nota cuál se calculó con el secreto.</p></details>` : ''}`
   },
+  simulaciones: (() => {
+    const inicio = [
+      { actor: 'Organizador', hace: 'publicar', texto: 'El organizador publica el contrato.', correr: desplegar },
+      { actor: 'Organizador', hace: 'crearProceso', texto: 'Con el censo listo fuera de la cadena, abre la votación.', correr: async (c) => { censar(c); const b = await abrir(c); if (b.ok) c.creado = true; return b } },
+    ]
+    const voto = (i, opcion, texto = `Alguien del grupo prueba que pertenece y vota por «${OPCIONES[opcion]}».`) => ({ actor: 'Relevo', hace: 'votar', texto,
+      correr: async (c) => { const p = await preparar(c, i, opcion); const b = await enviar(c, opcion, p); if (b.ok) c.prueba = p; return b } })
+    const fin = { actor: 'Organizador', hace: 'cerrar', texto: 'El organizador cierra la votación.', correr: (c) => c.cadena.enviar(org, c.k, 'cerrar', [1]) }
+    const azar = () => Math.floor(Math.random() * OPCIONES.length)
+    return [
+      { titulo: 'Jornada completa', dice: 'Las cinco personas votan una vez.', guion: () => [...inicio, ...[0, 2, 0, 1, 0].map((o, i) => voto(i, o)), fin] },
+      { titulo: 'Doble voto', dice: 'Una persona intenta votar de nuevo con otra opción.', guion: () => [...inicio, voto(0, 0), voto(1, 1), voto(0, 2, 'La primera persona vota otra vez, ahora por «Ciclovía».'), voto(2, 1), fin] },
+      { titulo: 'Trampas en el camino', dice: 'El relevo cambia un voto y un intruso quiere participar.', guion: () => [...inicio, voto(0, 0),
+        { actor: 'Relevo', hace: 'votar', texto: 'Recibe un voto por «Parque» y lo envía como «Biblioteca».', correr: async (c) => enviar(c, 1, await preparar(c, 1, 0)) },
+        { actor: 'Intruso', hace: 'votar', texto: 'Alguien fuera del censo arma su propia prueba.', correr: async (c) => enviar(c, 2, await preparar(c, 0, 2, 1, crearIdentidad())) },
+        fin, voto(3, 0, 'Llega un voto cuando ya se cerró la votación.')] },
+      { titulo: 'A tu medida', dice: 'Elige cuánta gente vota y cuántos intentan repetir. Las opciones salen al azar.',
+        ajustes: [{ k: 'n', nombre: 'Votantes', min: 1, max: 5, paso: 1, v: 4, u: '' }, { k: 'r', nombre: 'Intentos de repetir', min: 0, max: 5, paso: 1, v: 1, u: '' }],
+        guion: (a) => [...inicio, ...Array.from({ length: a.n }, (_, i) => voto(i, azar())), ...Array.from({ length: a.r }, (_, i) => voto(i % a.n, azar(), 'Alguien que ya votó lo intenta otra vez.')), fin] },
+    ]
+  })(),
   experimentos: [
     { titulo: 'Votar sin estar en el censo', pregunta: 'Un intruso crea su propia identidad y arma una prueba.',
       async correr() { const c = await abierto(); return enviar(c, 0, await preparar(c, 0, 0, 1, crearIdentidad())) },

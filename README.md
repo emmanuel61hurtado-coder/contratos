@@ -6,6 +6,7 @@ Cadena de frío, certificado de miel y votación anónima en una sola interfaz.
 
 - `contracts/`: los contratos en Solidity. Cada uno es independiente y se puede abrir en Remix.
 - `src/`: la interfaz. `index.html` se genera a partir de aquí.
+- `src/simulador.js`: el simulador de historias completas.
 - `test/`: pruebas de las reglas.
 
 Para cambiar algo: `npm install`, luego `npm test` (compila, arma `index.html` y prueba).

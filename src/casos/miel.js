@@ -124,6 +124,26 @@ export default {
     raiz.querySelector(`#sal-${k}`).textContent = `${num(c.m[k], x.d)} ${x.unidad}`
     if (!c.medido) raiz.querySelector(`[data-medidor="${k}"]`).outerHTML = medidor(k, c.m[k])
   },
+  simulaciones: (() => {
+    const inicio = [
+      { actor: 'Administrador', hace: 'publicar', texto: 'Se publica el contrato y queda fijo el laboratorio.', correr: desplegar },
+      { actor: 'Cooperativa', hace: 'registrarLote', texto: 'La cooperativa registra el lote 1.', correr: registrar },
+    ]
+    const dictamen = (m) => ({ actor: 'Laboratorio', hace: 'emitirDictamen', antes: (c) => { c.m = { ...m } }, correr: (c) => dictaminar(c, m),
+      texto: `El laboratorio mide: humedad ${num(m.humedad)} %, HMF ${num(m.hmf, 0)} mg/kg, delta ${num(m.delta)} ‰.` })
+    const fin = { actor: 'Comprador', hace: 'aceptarLote', texto: 'El comprador intenta aceptar el lote.', correr: aceptar }
+    return [
+      { titulo: 'Miel que cumple', dice: 'Las tres medidas están dentro del límite.', guion: () => [...inicio, dictamen(BUENA), fin] },
+      { titulo: 'Miel con jarabe', dice: 'Humedad y HMF bien, pero el delta de carbono delata azúcar.', guion: () => [...inicio, dictamen({ ...BUENA, delta: -19.5 }), fin] },
+      { titulo: 'Cooperativa tramposa', dice: 'La cooperativa intenta ponerse la nota y luego repetir el examen.', guion: () => [...inicio,
+        { actor: 'Cooperativa', hace: 'emitirDictamen', texto: 'La cooperativa envía su propio dictamen perfecto.', correr: (c) => dictaminar(c, BUENA, coop) },
+        dictamen({ ...BUENA, humedad: 23 }),
+        { ...dictamen(BUENA), texto: 'Piden al laboratorio un segundo dictamen, ahora bueno.', antes: undefined }, fin] },
+      { titulo: 'A tu medida', dice: 'Escoge los tres resultados del laboratorio.',
+        ajustes: Object.entries(MEDIDAS).map(([k, x]) => ({ k, nombre: x.nombre, min: x.min, max: x.max, paso: x.paso, v: BUENA[k], u: x.unidad })),
+        guion: (a) => [...inicio, dictamen(a), fin] },
+    ]
+  })(),
   experimentos: [
     { titulo: 'Calificarse a sí mismo', pregunta: 'La cooperativa envía su propio dictamen con medidas perfectas.',
       async correr() { return dictaminar(await registrado(), BUENA, coop) },

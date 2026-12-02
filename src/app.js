@@ -1,6 +1,7 @@
 import frio from './casos/frio.js'
 import miel from './casos/miel.js'
 import votacion from './casos/votacion.js'
+import { crearSimulador } from './simulador.js'
 import { esc, corto, codigoDe, pintar, fuenteDe } from './util.js'
 
 const casos = [frio, miel, votacion]
@@ -8,6 +9,7 @@ const estados = {} // una sesión por contrato: cambiar de pestaña no borra el 
 const app = document.getElementById('app')
 const menu = document.getElementById('menu')
 let ocupado = false
+const simulador = crearSimulador(casos, app)
 
 const nuevo = async (caso) => (estados[caso.id] = { ctx: await caso.montar(), paso: 0, hechos: new Set(), resultado: {}, pruebas: {} })
 const nombreDe = (caso, dir) => caso.actores.find((a) => a.dir === dir)?.nombre ?? (caso.id === 'votacion' ? 'Relevo' : 'Administrador')
@@ -71,6 +73,7 @@ function pintarInicio() {
   app.innerHTML = `<div class="ancho inicio"><h1>Elige un contrato inteligente</h1>
     <p class="lema">Un contrato inteligente es como una máquina expendedora: la regla está dentro, es igual para todos y se cumple sola. Aquí manejas tres.</p>
     <ul class="puertas">${casos.map((c) => `<li><a class="puerta p-${c.id}" href="#${c.id}"><span class="dibujo" aria-hidden="true"></span><strong>${c.nombre}</strong><span>${c.lema}</span><em>Abrir contrato</em></a></li>`).join('')}</ul>
+    <p><a class="al-sim" href="#simulador">Abrir el simulador</a> Reproduce historias completas de los tres contratos.</p>
     <section class="antes"><h2>Cómo se usa</h2><ol><li>Elige un contrato y sigue sus pasos en orden. Tú haces el papel de cada actor.</li><li>Mira cómo cada acción se vuelve un bloque, y qué información se queda fuera.</li><li>Intenta hacer trampa y lee por qué el contrato no te deja.</li></ol>
     <p class="pie">Los contratos son Solidity compilado y se ejecutan en una máquina virtual de Ethereum dentro de esta página. La red de nodos está simulada: no se usa dinero, billetera ni internet.</p></section></div>`
 }
@@ -79,13 +82,17 @@ async function navegar() {
   const caso = casos.find((c) => c.id === location.hash.slice(1))
   document.body.dataset.caso = caso?.id ?? 'inicio'
   document.title = caso ? `${caso.nombre} · Tres contratos inteligentes` : 'Tres contratos inteligentes'
-  menu.innerHTML = casos.map((c) => `<a href="#${c.id}" class="m-${c.id}" ${c === caso ? 'aria-current="page"' : ''}>${c.menu}</a>`).join('')
+  menu.innerHTML = casos.map((c) => `<a href="#${c.id}" class="m-${c.id}" ${c === caso ? 'aria-current="page"' : ''}>${c.menu}</a>`).join('') + `<a href="#simulador" ${location.hash === '#simulador' ? 'aria-current="page"' : ''}>Simulador</a>`
+  if (location.hash === '#simulador') {
+    document.title = 'Simulador · Tres contratos inteligentes'
+    return simulador.abrir()
+  }
   if (!caso) return pintarInicio()
   if (!estados[caso.id]) await nuevo(caso)
   if (document.body.dataset.caso === caso.id) pintarCaso(caso)
 }
 
-const actual = () => casos.find((c) => c.id === document.body.dataset.caso)
+const actual = () => location.hash !== '#simulador' && casos.find((c) => c.id === document.body.dataset.caso)
 
 async function trabajar(boton, tarea) {
   if (ocupado) return
@@ -100,7 +107,9 @@ const repintar = (caso) => { if (actual() === caso) { const y = scrollY; pintarC
 
 app.addEventListener('submit', (ev) => {
   ev.preventDefault()
-  const caso = actual(), e = estados[caso.id], i = Number(ev.target.dataset.paso), p = caso.pasos[i]
+  const caso = actual()
+  if (!caso) return
+  const e = estados[caso.id], i = Number(ev.target.dataset.paso), p = caso.pasos[i]
   const datos = new FormData(ev.target)
   trabajar(ev.target.querySelector('.principal'), async () => {
     try {

@@ -190,3 +190,34 @@ th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var
 @media (max-width: 480px) { .frio-panel, .miel-panel { grid-template-columns: minmax(0, 1fr); justify-items: stretch; } .termo { max-width: 120px; margin-inline: auto; } .menu { position: static; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 [data-caso="miel"] :is(.placa, .marca, .n) { font-weight: 400; }
+
+/* Simulador */
+.sim { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.sim-control { background: var(--panel); border: var(--borde); border-radius: var(--radio); padding: 20px; }
+.sim-casos { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 6px; }
+.sim-casos legend { font-weight: 600; margin-bottom: 6px; }
+.sim-casos label { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--linea); border-radius: min(var(--radio), 10px); cursor: pointer; font-weight: 600; }
+.sim-casos label:has(:checked) { background: var(--acento); color: var(--sobre); }
+.sim-casos input { accent-color: var(--tinta); }
+.sim-vista { display: grid; gap: 14px; min-width: 0; }
+.sim-escena { position: static; order: 0; }
+.flujo { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) minmax(0, 150px); align-items: center; gap: 12px; padding: 18px; background: var(--panel); border: var(--borde); border-radius: var(--radio); }
+.sim-actores { display: grid; gap: 8px; }
+.sim-actores li { padding: 7px 10px; border: 1px solid var(--linea); border-radius: min(var(--radio), 10px); overflow-wrap: anywhere; }
+.sim-actores .activo { background: var(--acento); color: var(--sobre); font-weight: 700; }
+.via { position: relative; height: 40px; border-bottom: 3px dotted var(--linea); display: flex; justify-content: flex-end; }
+.sobre { height: 32px; padding: 4px 10px; background: var(--acento); color: var(--sobre); border-radius: min(var(--radio), 8px); font: 600 .82rem/24px var(--mono); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.sobre.va { animation: viaje .6s ease-out; }
+.sobre.ok { background: var(--bien); color: #fff; } .sobre.no { background: var(--mal); color: #fff; }
+@keyframes viaje { from { margin-right: 60%; } to { margin-right: 0; } }
+.sim-contrato { display: grid; gap: 4px; text-align: center; padding: 20px 8px; border: 3px solid var(--acento); border-radius: var(--radio); }
+.sim-contrato.ok { border-color: var(--bien); background: var(--bien-f); } .sim-contrato.no { border-color: var(--mal); background: var(--mal-f); }
+.narra { min-height: 3.6em; } .narra p:first-child { font-weight: 600; font-size: 1.15rem; }
+progress { width: 100%; height: 10px; accent-color: var(--acento); }
+.sim-fin { padding: 18px 20px; background: var(--hero); color: var(--hero-tinta); border-radius: var(--radio); }
+[data-caso="miel"] td.si { color: #0d4228; } [data-caso="miel"] td.no { color: #74140f; }
+.al-sim { font-weight: 700; color: var(--acento); margin-right: 8px; }
+@media (max-width: 860px) { .sim { grid-template-columns: minmax(0, 1fr); } .sim-escena { order: 0; } }
+@media (max-width: 480px) { .flujo { grid-template-columns: minmax(0, 1fr); } .sim-actores { display: flex; flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .sobre.va { animation: none; } }
+button.suave:disabled { opacity: .5; cursor: default; }
