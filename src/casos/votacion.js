@@ -158,3 +158,4 @@ export default {
       porque: 'La regla es una vez por proceso. En cada uno la marca es distinta, y nadie puede unirlas.' },
   ],
 }
+export { org, relevo, censar, preparar, enviar, NOMBRES, OPCIONES, PREGUNTA }

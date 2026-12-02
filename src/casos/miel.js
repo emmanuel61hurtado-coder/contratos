@@ -159,3 +159,4 @@ export default {
       porque: 'El número de lote es único: no se puede sobrescribir.' },
   ],
 }
+export { coop, lab, comp, admin, informeDe, huella, MEDIDAS }

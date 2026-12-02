@@ -156,3 +156,4 @@ export default {
       porque: 'Ninguna función del contrato saca un lote de cuarentena.' },
   ],
 }
+export { firmar, lab, camion, hosp }

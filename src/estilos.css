@@ -192,7 +192,7 @@ th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var
 [data-caso="miel"] :is(.placa, .marca, .n) { font-weight: 400; }
 
 /* Simulador */
-.sim { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.sim { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .sim-control { background: var(--panel); border: var(--borde); border-radius: var(--radio); padding: 20px; }
 .sim-casos { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 6px; }
 .sim-casos legend { font-weight: 600; margin-bottom: 6px; }
@@ -222,8 +222,8 @@ progress { width: 100%; height: 10px; accent-color: var(--acento); }
 @media (prefers-reduced-motion: reduce) { .sobre.va { animation: none; } }
 button.suave:disabled { opacity: .5; cursor: default; }
 
-/* Tutorial del simulador */
-.tutorial { display: grid; gap: 14px; background: var(--panel); border: 3px solid var(--acento); border-radius: var(--radio); padding: 20px; }
-.invita { display: grid; gap: 10px; justify-items: start; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
-.resalta { outline: 4px solid var(--acento); outline-offset: 4px; }
-.sim-actores.resalta { outline-offset: 2px; }
+/* Modo manual del simulador */
+.sim-control { display: grid; gap: 14px; }
+.sim-control > * { min-width: 0; }
+.modos { display: flex; flex-wrap: wrap; gap: 8px; }
+.caja { width: 100%; padding: 10px; border: 1px solid var(--suave); border-radius: min(var(--radio), 8px); background: #fff; color: var(--tinta); font: inherit; }
